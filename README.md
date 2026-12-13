@@ -1,9 +1,27 @@
 # Moretea ASC Release MCP
 
-A local, read-only App Store Connect release helper: inspect an exact version and
-its attached build, or produce a bounded, digest-bound preflight. It does **not**
-upload builds, edit metadata, submit for review, or release an app. Preflight is
-not an Apple review or full submission-readiness determination.
+**Find out what’s blocking your App Store release, and pick up where you left off.**
+
+Moretea ASC is a local, read-only **App Store Connect CLI and MCP server** for iOS
+and macOS developers using Codex, Claude Code, or CI. Ask about an exact app,
+version, and build. Save a release preflight receipt before switching sessions;
+on resume it checks Apple again, tells you what changed, and gives one next
+action instead of guessing whether to retry.
+
+[Get v0.1.1](https://github.com/moretea-labs/asc-release-mcp/releases/tag/v0.1.1) ·
+[Try the offline demo](#try-it-without-an-apple-account) ·
+[Add to Codex or Claude Code](#add-to-claude-code-or-codex)
+
+| If you need to… | Use |
+|---|---|
+| Check whether the intended build is attached and what state Apple reports | `moretea-asc status` / `asc_release_status` |
+| Record exactly what you checked before handing the release to another session | `moretea-asc plan` / `asc_release_plan` |
+| Check for drift and get a single next action after a pause | `moretea-asc resume` / `asc_release_resume` |
+
+**Read-only in v0.1.1.** It does not upload builds, edit App Store metadata,
+submit for App Review, publish an app, or distribute TestFlight builds. Preflight
+is not an Apple review or a full submission-readiness check. Use Xcode or your
+existing release tool for those changes.
 
 ## Try it without an Apple account
 

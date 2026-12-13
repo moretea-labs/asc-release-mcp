@@ -1,12 +1,30 @@
 # Capability roadmap
 
-| Area | First public milestone | Later milestones |
+**Shipped in v0.1.1:** local CLI and stdio MCP, offline demo, exact version and
+attached-build reads, portable release receipt, and drift-aware resume. Everything
+else below is a candidate, not a shipped capability.
+
+## What to build next
+
+1. **Release handoff:** add a secret-free, shareable status summary to the existing
+   receipt. Keep the underlying structured output for CI and resume.
+2. **Read-only TestFlight and review prerequisites:** distinguish an uploaded but
+   unattached build from an unavailable listing or a missing prerequisite. Report
+   unknown on missing permissions; do not treat absence of evidence as ready.
+3. **One job-scoped write at a time, after the above is proven:** preview an exact
+   build attachment, bind approval to the current version and build, and verify
+   the result by re-reading Apple. Keep uploads, submissions and publication
+   outside the first write milestone.
+
+## Broader candidates
+
+| Area | Near-term candidates | Later candidates |
 |---|---|---|
 | Identity | Explicit local profile, app allowlist, auth diagnostic, app/version/build status | Per-team policy and CI credential references |
 | Preflight | Exact platform and build; missing store metadata; recognizable Apple state and uncertainty | Locale and device asset coverage, accessibility/privacy/compliance details |
 | Binary | macOS signed archive validation and exact-build upload after proof and approval | Signed IPA/PKG transports; Apple Build Uploads API and Xcode Cloud, after host-specific tests |
-| Release | Read-only plan, bounded link, submit and receipt reconciliation, as each operation is verified | Manual publication and phased rollouts with separate policy and approval; never assumed from submit |
-| TestFlight | Read visibility in the initial surface where tested | Bounded distribution, group management, Beta Review |
+| Release | Exact build attachment and receipt reconciliation; submission is a later, separately approved operation | Manual publication and phased rollouts with separate policy and approval; never assumed from submit |
+| TestFlight | Read-only build visibility after host and permission testing | Bounded distribution, group management, Beta Review |
 | Store listing | Read review prerequisites and identify gaps | Diff/apply per locale, asset manifests, screenshots and previews |
 | Commerce | Not part of the first release | IAP/subscription validation and typed changes; pricing, territories and offers restricted |
 | Analytics & feedback | Not part of the first release | Read reports with permission-aware warnings, review triage; replies remain explicit writes |
