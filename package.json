@@ -1,6 +1,6 @@
 {
   "name": "moretea-asc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only App Store Connect release status, exact build preflight, and local MCP",
   "type": "module",
   "bin": {
@@ -19,7 +19,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "check": "node --check bin/moretea-asc.mjs && node --check src/asc.mjs && node --check src/mcp.mjs && node --check src/approval.mjs",
+    "check": "node --check bin/moretea-asc.mjs && node --check src/asc.mjs && node --check src/mcp.mjs && node --check src/approval.mjs && node --check src/resume.mjs && node --check src/local-profile.mjs",
     "test": "node --test"
   },
   "repository": {

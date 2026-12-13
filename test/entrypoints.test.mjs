@@ -53,7 +53,7 @@ test("CLI rejects all App Store write commands and keeps supplied arguments out 
   }
 });
 
-test("MCP child stdio handshake lists only two read tools, serves exact plan, and refuses submit", () => {
+test("MCP child stdio handshake lists only read tools, serves exact plan, and refuses submit", () => {
   const frames = [
     { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {} } },
     { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -67,7 +67,7 @@ test("MCP child stdio handshake lists only two read tools, serves exact plan, an
   assert.equal(proc.stderr, "");
   const [initial, list, call, write, invalid] = proc.stdout.trim().split("\n").map(JSON.parse);
   assert.equal(initial.result.protocolVersion, "2025-11-25");
-  assert.deepEqual(list.result.tools.map(tool => tool.name), ["asc_status", "asc_release_plan"]);
+  assert.deepEqual(list.result.tools.map(tool => tool.name), ["asc_status", "asc_release_plan", "asc_release_resume"]);
   assert.ok(list.result.tools.every(tool => tool.annotations.readOnlyHint));
   assert.equal(call.result.structuredContent.status, "exact_build_checks_passed");
   assert.equal(write.error.code, -32602);

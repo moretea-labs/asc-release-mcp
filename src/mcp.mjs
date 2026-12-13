@@ -1,4 +1,5 @@
 import { createInterface } from "node:readline";
+import { makeReleaseReceipt, resumeRelease } from "./resume.mjs";
 import { buildReleasePlan, errorReply, readReleaseStatus } from "./asc.mjs";
 
 const versions = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
@@ -8,6 +9,7 @@ const fields = {
   version: { type: "string", description: "Exact App Store marketing version" },
   buildId: { type: "string", description: "Exact ASC build resource UUID (not a version number)" },
   buildNumber: { type: "string", description: "Exact build number" },
+  receipt: { type: "object", description: "Pass the receipt object returned by asc_release_plan. Do not edit it." },
 };
 const makeTool = (name, description, required) => ({
   name, description,
@@ -22,9 +24,14 @@ export const readOnlyTools = [
     ["appId", "platform", "version"]),
   makeTool("asc_release_plan", "Check the exact attached build and version preconditions. Does not upload, submit, or verify review readiness.",
     ["appId", "platform", "version", "buildId", "buildNumber"]),
+  makeTool("asc_release_resume", "Re-read the exact release from an earlier plan receipt. Returns one next action or shows drift; never writes to Apple.", ["receipt"]),
 ];
 
-export async function serveStdio(reader, input = process.stdin, output = process.stdout) {
+const demoTool = makeTool("asc_demo", "Practice release status lookup on a bundled offline sample. No live credentials or Apple requests.", []);
+const demoTarget = { appId: "1234567890", platform: "IOS", version: "1.2.3" };
+
+export async function serveStdio(reader, input = process.stdin, output = process.stdout, options = {}) {
+  const tools = options.demo && reader.source === "synthetic_fixture" ? [...readOnlyTools, demoTool] : readOnlyTools;
   let protocol = null;
   let ready = false;
   const write = data => output.write(JSON.stringify(data) + "\n");
@@ -53,21 +60,36 @@ export async function serveStdio(reader, input = process.stdin, output = process
         continue;
       }
       protocol = versions.has(message.params.protocolVersion) ? message.params.protocolVersion : "2025-11-25";
-      success(id, { protocolVersion: protocol, capabilities: { tools: {} }, serverInfo: { name: "moretea-asc", version: "0.1.0" } });
+      success(id, { protocolVersion: protocol, capabilities: { tools: {} }, serverInfo: { name: "moretea-asc", version: "0.1.1" } });
       continue;
     }
     if (message.method === "ping") { success(id, {}); continue; }
     if (!ready) { fail(id, -32002, "Server has not been initialized"); continue; }
-    if (message.method === "tools/list") { success(id, { tools: readOnlyTools }); continue; }
+    if (message.method === "tools/list") { success(id, { tools }); continue; }
     if (message.method !== "tools/call") { fail(id, -32601, "Method not found"); continue; }
     const name = message.params?.name;
-    if (!readOnlyTools.some(tool => tool.name === name)) {
+    if (!tools.some(tool => tool.name === name)) {
       fail(id, -32602, "Unknown tool. This server does not expose App Store writes.");
       continue;
     }
     try {
       const args = message.params.arguments;
-      const data = name === "asc_status" ? await readReleaseStatus(reader, args) : await buildReleasePlan(reader, args);
+      if (name === "asc_demo" && args && Object.keys(args).length)
+        throw new Error("Unexpected demo arguments.");
+      let data;
+      if (name === "asc_demo") {
+        const plan = await buildReleasePlan(reader, { ...demoTarget,
+          buildId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", buildNumber: "45" });
+        data = await resumeRelease(reader, makeReleaseReceipt(plan));
+      } else if (name === "asc_status") data = await readReleaseStatus(reader, args);
+      else if (name === "asc_release_resume") {
+        if (!args || Object.keys(args).length !== 1 || !Object.hasOwn(args, "receipt"))
+          throw new Error("Invalid receipt input");
+        data = await resumeRelease(reader, args.receipt);
+      } else {
+        const plan = await buildReleasePlan(reader, args);
+        data = { ...plan, receipt: makeReleaseReceipt(plan) };
+      }
       success(id, { content: [{ type: "text", text: JSON.stringify(data) }],
         ...(protocol > "2025-03-26" ? { structuredContent: data } : {}) });
     } catch (error) {

@@ -5,53 +5,53 @@ its attached build, or produce a bounded, digest-bound preflight. It does **not*
 upload builds, edit metadata, submit for review, or release an app. Preflight is
 not an Apple review or full submission-readiness determination.
 
-## Quickstart
+## Try it without an Apple account
 
-Requires Node.js 22 or later. No runtime dependencies or telemetry.
-
-```sh
-npm ci --ignore-scripts
-npm run check
-npm test
-node bin/moretea-asc.mjs status --fixture fixtures/synthetic-asc.json \
-  --app 1234567890 --platform IOS --version 1.2.3
-node bin/moretea-asc.mjs plan --fixture fixtures/synthetic-asc.json \
-  --app 1234567890 --platform IOS --version 1.2.3 \
-  --build-id bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb --build-number 45
-```
-
-Fixture results are labeled `synthetic_fixture` and never call Apple. CLI exit
-codes are 0 for a normal result, 2 for a blocked plan, and 1 for errors.
-
-## Connect an MCP client
-
-Configure a local stdio server with command `node` and arguments
-`["/absolute/path/to/asc-release-mcp/bin/moretea-asc.mjs", "mcp"]`. For an
-offline demo append `["--fixture", "/absolute/path/to/fixtures/synthetic-asc.json"]`.
-From the checkout root, register just the offline fixture using either client:
+Node.js 22+ is the only prerequisite. The pinned GitHub package works without
+cloning, installing Forge, or logging in to npm.
 
 ```sh
-claude mcp add --transport stdio moretea_asc -- node "$PWD/bin/moretea-asc.mjs" mcp \
-  --fixture "$PWD/fixtures/synthetic-asc.json"
-codex mcp add moretea_asc -- node "$PWD/bin/moretea-asc.mjs" mcp \
-  --fixture "$PWD/fixtures/synthetic-asc.json"
+npx -y --package=https://github.com/moretea-labs/asc-release-mcp/releases/download/v0.1.1/moretea-asc-0.1.1.tgz moretea-asc demo
 ```
 
-Try: “Use `asc_status` to inspect app `1234567890`, `IOS`, version `1.2.3`.”
-The result should be labeled `synthetic_fixture`. Both client adapters were
-smoke-tested with that fixture. Use a separate profile/configuration for live
-App Store Connect rather than accidentally dropping the fixture flag in a demo.
+## Add to Claude Code or Codex
 
-The server negotiates the MCP 2025-era initialize handshake and advertises only
-`asc_status` and `asc_release_plan`. No website, local HTTP port, or runtime
-daemon is started.
+Pick just one line for your client. Both start the same local MCP with the
+bundled offline example; live credentials are never read in demo mode.
+
+```sh
+claude mcp add --transport stdio moretea_asc -- npx -y --package=https://github.com/moretea-labs/asc-release-mcp/releases/download/v0.1.1/moretea-asc-0.1.1.tgz moretea-asc mcp --demo
+codex mcp add moretea_asc -- npx -y --package=https://github.com/moretea-labs/asc-release-mcp/releases/download/v0.1.1/moretea-asc-0.1.1.tgz moretea-asc mcp --demo
+```
+
+Then ask: “Run the Moretea ASC demo and tell me the next step.” The result
+is labeled `synthetic_fixture`. There is no network call to Apple.
+
+## Pick up where you left off
+
+The exact preflight returns a portable receipt (not an authorization or proof of
+Apple approval). Pass it to `asc_release_resume` or save the CLI plan and run
+`moretea-asc resume --receipt release-plan.json`. Resume re-reads the exact
+version and attached build, flags changes, and gives one next action.
+Uncertain effects are not retried. To see it from a local checkout:
+
+```sh
+node bin/moretea-asc.mjs plan --demo > release-plan.json
+node bin/moretea-asc.mjs resume --demo --receipt release-plan.json
+```
+
+Exit codes: 0 normal observation, 2 blocked, drift, or ambiguous, and 1 on error.
+See the [capability roadmap](docs/capabilities.md) and [trust design](docs/architecture.md).
 
 ## App Store Connect credentials
 
-Use a Team API Key with permissions sufficient to **read** the selected app.
-Keep its `.p8` file outside this repo, mode 600, owned by your local user,
-and pass the absolute path in `ASC_KEY_FILE`; also set `ASC_KEY_ID` and
-`ASC_ISSUER_ID` in the local process environment. The CLI never accepts
+For live reads, use a Team API Key with permission to **read** the selected app.
+Keep the `.p8` outside this repo, mode 600. Run `moretea-asc setup` once in a
+real terminal (use the same pinned npx command with `setup` in place of `demo`).
+It stores only the key-file path and the two identifiers in a private local
+profile, and never receives the contents in chat. Add a separate live MCP entry
+without `--demo` if needed. CI can instead set all three of `ASC_KEY_FILE`,
+`ASC_KEY_ID` and `ASC_ISSUER_ID` in its environment. The CLI never accepts
 the private key on the command line or as MCP input. Use the narrowest Apple
 roles available for your account. Live key-file checks currently target
 Unix-like hosts; offline fixtures work without keys.
