@@ -28,6 +28,20 @@ codes are 0 for a normal result, 2 for a blocked plan, and 1 for errors.
 Configure a local stdio server with command `node` and arguments
 `["/absolute/path/to/asc-release-mcp/bin/moretea-asc.mjs", "mcp"]`. For an
 offline demo append `["--fixture", "/absolute/path/to/fixtures/synthetic-asc.json"]`.
+From the checkout root, register just the offline fixture using either client:
+
+```sh
+claude mcp add --transport stdio moretea_asc -- node "$PWD/bin/moretea-asc.mjs" mcp \
+  --fixture "$PWD/fixtures/synthetic-asc.json"
+codex mcp add moretea_asc -- node "$PWD/bin/moretea-asc.mjs" mcp \
+  --fixture "$PWD/fixtures/synthetic-asc.json"
+```
+
+Try: “Use `asc_status` to inspect app `1234567890`, `IOS`, version `1.2.3`.”
+The result should be labeled `synthetic_fixture`. Both client adapters were
+smoke-tested with that fixture. Use a separate profile/configuration for live
+App Store Connect rather than accidentally dropping the fixture flag in a demo.
+
 The server negotiates the MCP 2025-era initialize handshake and advertises only
 `asc_status` and `asc_release_plan`. No website, local HTTP port, or runtime
 daemon is started.
