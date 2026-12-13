@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "responses": {
+    "/v1/apps/1234567890/appStoreVersions": {
+      "data": [
+        {
+          "type": "appStoreVersions",
+          "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "attributes": {
+            "versionString": "1.2.3",
+            "platform": "IOS",
+            "appVersionState": "PREPARE_FOR_SUBMISSION",
+            "releaseType": "MANUAL"
+          }
+        }
+      ]
+    },
+    "/v1/appStoreVersions/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/build": {
+      "data": {
+        "type": "builds",
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "attributes": {
+          "version": "45",
+          "processingState": "VALID",
+          "expired": false
+        }
+      }
+    }
+  }
+}

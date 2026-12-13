@@ -1,0 +1,23 @@
+name: Bug or compatibility report
+description: Report a CLI, MCP, or App Store Connect behavior with a sanitized reproduction.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Tool, client, Node and OS versions
+      placeholder: moretea-asc 0.x / Claude Code or Codex / Node 22 / macOS
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal sanitized reproduction
+      description: Use the synthetic fixture where possible. Do not upload archives, keys, JWTs, review credentials, signed URLs, or customer data.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What Apple or the tool reported, and what you expected
+    validations:
+      required: true

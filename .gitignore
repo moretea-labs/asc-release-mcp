@@ -1,0 +1,7 @@
+node_modules/
+*.tgz
+.p8
+*.p8
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,7 @@
+The JWT claim projection and App Store Connect endpoint construction in
+src/asc.mjs are adapted from the MIT-licensed Forge project, file
+src/runtime/plugins/app-store-connect-adapter.ts at
+https://github.com/moretea-labs/forge/tree/f52f358ccdfa817927bb06fd5708aa47e19bfcba.
+Copyright (c) 2026 AncientTwo
+Copyright (c) 2026 Moretea Labs contributors
+See LICENSE. This project is not affiliated with Apple.
